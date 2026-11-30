@@ -9,6 +9,7 @@ struct FullScreenPlayerView: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(AuthService.self) private var authService
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var seekState = MiniPlayerSeekState()
     @State private var sidePane: SidePane? = .lyrics
 
@@ -33,7 +34,11 @@ struct FullScreenPlayerView: View {
                             .padding(.top, 56)
                             .padding(.bottom, 56)
                             .padding(.trailing, 48)
-                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                            .transition(
+                                self.reduceMotion
+                                    ? .opacity
+                                    : .move(edge: .trailing).combined(with: .opacity)
+                            )
                     }
                 }
             }
@@ -72,10 +77,13 @@ struct FullScreenPlayerView: View {
                     .blur(radius: 90)
                     .opacity(0.85)
                     .clipped()
+                    .id(track.videoId)
+                    .transition(.opacity)
             }
 
             Color.black.opacity(0.25)
         }
+        .animation(.smooth(duration: 0.5), value: self.playerService.currentTrack?.videoId)
         .ignoresSafeArea()
         .overlay { WindowDragHandle() }
     }
@@ -84,7 +92,7 @@ struct FullScreenPlayerView: View {
         VStack(alignment: .leading, spacing: 0) {
             self.artwork(size: artworkSize)
 
-            self.trackInfo(fontSize: max(14, min(20, artworkSize * 0.05)))
+            self.trackInfo(fontSize: max(17, min(28, artworkSize * 0.05)))
                 .padding(.top, 16)
 
             Group {

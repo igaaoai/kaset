@@ -5,6 +5,8 @@ import SwiftUI
 struct PlayerBar: View { // swiftlint:disable:this type_body_length
     private static let brandAccent = PackageResourceLookup.brandAccent
     private static let fullSongInfoWidth: CGFloat = 234
+    private static let maximumSongInfoWidth: CGFloat = 294
+    private static let songDetailsInset: CGFloat = 124
     private static let compactSongInfoWidth: CGFloat = 152
 
     @Environment(AuthService.self) private var authService
@@ -38,12 +40,16 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             GeometryReader { proxy in
                 let usesCompactDetails = proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint
 
+                let songInfoWidth = usesCompactDetails
+                    ? Self.compactSongInfoWidth
+                    : Self.songInfoWidth(forBarWidth: proxy.size.width)
+
                 HStack(spacing: 10) {
-                    self.songInfoSection(usesCompactDetails: usesCompactDetails)
-                        .frame(
-                            width: usesCompactDetails ? Self.compactSongInfoWidth : Self.fullSongInfoWidth,
-                            height: 52
-                        )
+                    self.songInfoSection(
+                        usesCompactDetails: usesCompactDetails,
+                        detailsWidth: songInfoWidth - Self.songDetailsInset
+                    )
+                    .frame(width: songInfoWidth, height: 52)
 
                     self.progressSection
                         .frame(maxWidth: .infinity)
@@ -113,7 +119,11 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
         .accessibilityHidden(true)
     }
 
-    private func songInfoSection(usesCompactDetails: Bool) -> some View {
+    static func songInfoWidth(forBarWidth barWidth: CGFloat) -> CGFloat {
+        min(self.maximumSongInfoWidth, max(self.fullSongInfoWidth, barWidth * 0.24))
+    }
+
+    private func songInfoSection(usesCompactDetails: Bool, detailsWidth: CGFloat) -> some View {
         HStack(spacing: 8) {
             self.thumbnailView
 
@@ -129,7 +139,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
                 .disabled(self.playerService.currentTrack == nil)
             } else {
                 self.songDetailsView
-                    .frame(width: 110, alignment: .leading)
+                    .frame(width: detailsWidth, alignment: .leading)
             }
 
             self.songActionButtons

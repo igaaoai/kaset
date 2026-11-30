@@ -248,19 +248,10 @@ struct LibraryView: View {
     }
 
     private var emptyStateView: some View {
-        VStack(spacing: 12) {
-            Image(systemName: self.selectedFilter.icon)
-                .font(.largeTitle)
-                .foregroundStyle(.secondary)
-
-            Text(self.emptyStateTitle)
-                .font(.headline)
-                .foregroundStyle(.secondary)
-
+        ContentUnavailableView {
+            Label(self.emptyStateTitle, systemImage: self.selectedFilter.icon)
+        } description: {
             Text(self.emptyStateMessage)
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
-                .multilineTextAlignment(.center)
         }
         .padding(.vertical, 40)
         .frame(maxWidth: .infinity)

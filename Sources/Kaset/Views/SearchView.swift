@@ -236,35 +236,24 @@ struct SearchView: View {
     }
 
     private var emptyStateView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 48))
-                .foregroundStyle(.tertiary)
-
-            Text(self.viewModel.query.isEmpty ? String(localized: "Search for your favorite music") : String(localized: "Press Enter to search"))
-                .font(.title3)
-                .foregroundStyle(.secondary)
-
+        ContentUnavailableView {
+            Label(
+                self.viewModel.query.isEmpty
+                    ? String(localized: "Search for your favorite music")
+                    : String(localized: "Press Enter to search"),
+                systemImage: "magnifyingglass"
+            )
+        } description: {
             Text(String(localized: "Find songs, albums, artists, and playlists"))
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var noResultsView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 48))
-                .foregroundStyle(.tertiary)
-
-            Text(String(localized: "No results found"))
-                .font(.title3)
-                .foregroundStyle(.secondary)
-
+        ContentUnavailableView {
+            Label(String(localized: "No results found"), systemImage: "magnifyingglass")
+        } description: {
             Text(String(localized: "Try searching for something else"))
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

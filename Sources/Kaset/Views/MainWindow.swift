@@ -31,6 +31,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(YouTubePlayerService.self) private var youtubePlayerService
     @Environment(WebKitManager.self) private var webKitManager
     @Environment(AccountService.self) private var accountService
@@ -551,7 +552,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             if self.playerService.showFullScreenPlayer, self.settings.appSource == .music {
                 FullScreenPlayerView()
                     .ignoresSafeArea()
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(self.reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
             }
         }
@@ -619,7 +620,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 .frame(maxHeight: .infinity)
                 .padding(.top, 12)
                 .padding(.bottom, 76)
-                .transition(.move(edge: .trailing).combined(with: .opacity))
+                .transition(self.reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
 
                 Spacer()
             }

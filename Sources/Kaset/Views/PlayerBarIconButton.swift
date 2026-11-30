@@ -34,6 +34,7 @@ struct PlayerBarIconButton<Icon: View>: View {
         .playerBarAccessibilityLabel(self.accessibilityLabel)
         .playerBarAccessibilityValue(self.accessibilityValue)
         .opacity(self.isEnabled ? 1 : 0.38)
+        .help(self.accessibilityLabel ?? "")
         .onHover { hovering in
             withAnimation(AppAnimation.quick) {
                 self.isHovering = hovering

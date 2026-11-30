@@ -57,26 +57,16 @@ struct QueueSidePanelView: View {
             QueueFooterActions()
         }
         .frame(width: 400)
-        .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .compatGlass(in: .rect(cornerRadius: 20, style: .continuous))
+        .clipShape(.rect(cornerRadius: 20, style: .continuous))
         .accessibilityIdentifier(AccessibilityID.Queue.container)
     }
 
     private var emptyQueueView: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "list.bullet")
-                .font(.system(size: 40))
-                .foregroundStyle(.tertiary)
-
-            Text(String(localized: "No Queue"))
-                .font(.headline)
-                .foregroundStyle(.secondary)
-
+        ContentUnavailableView {
+            Label(String(localized: "No Queue"), systemImage: "list.bullet")
+        } description: {
             Text(String(localized: "Play songs from a playlist or album to build your queue."))
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityIdentifier(AccessibilityID.Queue.emptyState)

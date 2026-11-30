@@ -63,32 +63,36 @@ struct VideoThumbnailView: View {
     var targetSize = CGSize(width: 320, height: 180)
 
     var body: some View {
-        CachedAsyncImage(
-            url: self.video.thumbnailURL,
-            targetSize: self.targetSize
-        ) { image in
-            image
-                .resizable()
-                .scaledToFill()
-        } placeholder: {
-            Rectangle()
-                .fill(.quaternary)
-                .overlay {
-                    Image(systemName: "play.rectangle")
-                        .font(.system(size: 24))
-                        .foregroundStyle(.tertiary)
+        Color.clear
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                CachedAsyncImage(
+                    url: self.video.thumbnailURL,
+                    targetSize: self.targetSize
+                ) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    Rectangle()
+                        .fill(.quaternary)
+                        .overlay {
+                            Image(systemName: "play.rectangle")
+                                .font(.system(size: 24))
+                                .foregroundStyle(.tertiary)
+                        }
                 }
-        }
-        .aspectRatio(16 / 9, contentMode: .fit)
-        .overlay(alignment: .bottom) {
-            if let percent = self.video.watchedPercent {
-                self.watchedProgressBar(percent: percent)
             }
-        }
-        .clipShape(.rect(cornerRadius: 8))
-        .overlay(alignment: .bottomTrailing) {
-            self.badge
-        }
+            .clipped()
+            .overlay(alignment: .bottom) {
+                if let percent = self.video.watchedPercent {
+                    self.watchedProgressBar(percent: percent)
+                }
+            }
+            .clipShape(.rect(cornerRadius: 8))
+            .overlay(alignment: .bottomTrailing) {
+                self.badge
+            }
     }
 
     @ViewBuilder
