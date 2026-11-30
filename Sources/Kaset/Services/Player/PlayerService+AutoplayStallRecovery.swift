@@ -13,12 +13,14 @@ extension PlayerService {
         .seconds(12),
     ]
 
+    nonisolated static let autoplayStallStartWindow: TimeInterval = 3
+
     var isAutoplayStalled: Bool {
         guard self.shouldAutoplayPlaybackDocument,
-              self.isAwaitingPlaybackConfirmation,
               !self.isExplicitPauseIntentActive,
               !self.isStoppingPlayback,
-              !self.isShowingAd
+              !self.isShowingAd,
+              self.progress < Self.autoplayStallStartWindow
         else { return false }
         return self.state == .loading || self.state == .paused || self.state == .idle
     }
@@ -43,7 +45,7 @@ extension PlayerService {
             for delay in delays {
                 try? await Task.sleep(for: delay)
                 guard !Task.isCancelled, let self else { return }
-                guard self.autoplayStallSnapshot == snapshot, self.isAutoplayStalled else { return }
+                guard self.autoplayStallSnapshot == snapshot, self.isAutoplayStalled else { break }
                 self.logger.info("Autoplay stalled after load; requesting native playback")
                 if let action = self.autoplayStallRecoveryPlayAction {
                     action()
@@ -51,7 +53,21 @@ extension PlayerService {
                     SingletonPlayerWebView.shared.play()
                 }
             }
+            guard !Task.isCancelled else { return }
+            self?.autoplayStallRecoveryTask = nil
         }
+    }
+
+    nonisolated static let autoplayStallUnexpectedPauseLimit = 2
+
+    func scheduleAutoplayStallRecoveryAfterUnexpectedPause() {
+        guard self.isAutoplayStalled, self.autoplayStallRecoveryTask == nil else { return }
+        let snapshot = self.autoplayStallSnapshot
+        let previousCount = self.autoplayStallUnexpectedPauseCount
+        let count = previousCount?.snapshot == snapshot ? previousCount?.count ?? 0 : 0
+        guard count < Self.autoplayStallUnexpectedPauseLimit else { return }
+        self.autoplayStallUnexpectedPauseCount = (snapshot, count + 1)
+        self.scheduleAutoplayStallRecovery()
     }
 
     func cancelAutoplayStallRecovery() {

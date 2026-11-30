@@ -69,6 +69,54 @@ struct AutoplayStallRecoveryTests {
         #expect(playRequests == 0)
     }
 
+    @Test("A pause reported before the track really starts is recovered")
+    func earlyUnexpectedPauseRecovers() async {
+        let playerService = self.makeStalledPlayerService()
+        playerService.isAwaitingPlaybackConfirmation = false
+        playerService.state = .paused
+        playerService.progress = 0.4
+        var playRequests = 0
+        playerService.autoplayStallRecoveryPlayAction = { playRequests += 1 }
+
+        playerService.scheduleAutoplayStallRecoveryAfterUnexpectedPause()
+        let task = playerService.autoplayStallRecoveryTask
+        #expect(task != nil)
+        task?.cancel()
+        playerService.scheduleAutoplayStallRecovery(delays: [.milliseconds(5)])
+        await playerService.autoplayStallRecoveryTask?.value
+
+        #expect(playRequests == 1)
+        #expect(playerService.autoplayStallRecoveryTask == nil)
+    }
+
+    @Test("A pause in the middle of a song is left alone")
+    func midSongPauseIsNotResumed() {
+        let playerService = self.makeStalledPlayerService()
+        playerService.isAwaitingPlaybackConfirmation = false
+        playerService.state = .paused
+        playerService.progress = 60
+
+        playerService.scheduleAutoplayStallRecoveryAfterUnexpectedPause()
+
+        #expect(playerService.autoplayStallRecoveryTask == nil)
+    }
+
+    @Test("Unexpected-pause recovery is bounded for one track")
+    func unexpectedPauseRecoveryIsBounded() {
+        let playerService = self.makeStalledPlayerService()
+        playerService.state = .paused
+        var scheduled = 0
+        for _ in 0 ..< 5 {
+            playerService.scheduleAutoplayStallRecoveryAfterUnexpectedPause()
+            if playerService.autoplayStallRecoveryTask != nil {
+                scheduled += 1
+            }
+            playerService.cancelAutoplayStallRecovery()
+        }
+
+        #expect(scheduled == PlayerService.autoplayStallUnexpectedPauseLimit)
+    }
+
     @Test("Nothing is scheduled when playback is not awaiting confirmation")
     func idlePlayerSchedulesNothing() {
         let playerService = PlayerService()
