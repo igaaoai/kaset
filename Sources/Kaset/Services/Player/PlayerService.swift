@@ -436,6 +436,10 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
 
     @ObservationIgnored var smartShuffleFillTask: Task<Void, Never>?
 
+    @ObservationIgnored var autoplayStallRecoveryTask: Task<Void, Never>?
+
+    @ObservationIgnored var autoplayStallRecoveryPlayAction: (@MainActor () -> Void)?
+
     @ObservationIgnored var smartShuffleFillEpoch = 0
 
     static let queueDisplayModeKey = "kaset.queue.displayMode"

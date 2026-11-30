@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+    <channel>
+        <title>Kaset (igaaoai fork)</title>
+        <description>This fork is built locally and does not publish updates.</description>
+        <language>en</language>
+    </channel>
+</rss>

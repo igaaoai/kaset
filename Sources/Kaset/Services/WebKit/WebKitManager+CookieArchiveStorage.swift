@@ -169,7 +169,7 @@ enum CookieArchiveRestorePolicy {
     }
 
     private static var invalidatedKey: String {
-        #if DEBUG
+        #if DEBUG || KASET_LOCAL_COOKIE_STORAGE
             self.invalidationTombstoneKey(
                 usesDebugFileStorage: KeychainCookieStorage.usesDebugFileStorage
             )

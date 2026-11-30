@@ -6,17 +6,24 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
 source "$ROOT/version.env"
+MARKETING_VERSION=${KASET_MARKETING_VERSION:-$MARKETING_VERSION}
+BUILD_NUMBER=${KASET_BUILD_NUMBER:-$BUILD_NUMBER}
 
 CONF=${1:-release}
 SIGNING_MODE=${KASET_SIGNING:-dev}
 PREBUILT_ASSETS_DIR=${KASET_PREBUILT_ASSETS_DIR:-}
 APP_NAME="Kaset"
 RELEASE_BUNDLE_ID="com.sertacozercan.Kaset"
-if [[ "$(printf '%s' "$CONF" | tr '[:upper:]' '[:lower:]')" == "debug" ]]; then
+if [[ -n "${KASET_BUNDLE_ID:-}" ]]; then
+  BUNDLE_ID="$KASET_BUNDLE_ID"
+elif [[ "$(printf '%s' "$CONF" | tr '[:upper:]' '[:lower:]')" == "debug" ]]; then
   BUNDLE_ID="${RELEASE_BUNDLE_ID}.debug"
 else
   BUNDLE_ID="$RELEASE_BUNDLE_ID"
 fi
+SPARKLE_FEED_URL=${KASET_SPARKLE_FEED_URL:-https://raw.githubusercontent.com/sozercan/kaset/main/appcast.xml}
+SPARKLE_AUTOMATIC_UPDATES=${KASET_SPARKLE_AUTOMATIC_UPDATES:-true}
+read -r -a EXTRA_SWIFT_FLAGS <<< "${KASET_EXTRA_SWIFT_FLAGS:-}"
 DEVELOPMENT_LOCALIZATION="en"
 MIN_MACOS_VERSION="15.4"
 BUILD_DIR="$ROOT/.build/app"
@@ -395,7 +402,7 @@ SDK_LINKER_FLAGS=(
 
 for ARCH in "${ARCH_LIST[@]}"; do
   echo "  → Building for $ARCH (SDK $SDK_VERSION, minos $MIN_MACOS_VERSION)..."
-  swift build -c "$CONF" --arch "$ARCH" --product "$APP_NAME" "${APP_INTENTS_SWIFT_FLAGS[@]}" "${SDK_LINKER_FLAGS[@]}"
+  swift build -c "$CONF" --arch "$ARCH" --product "$APP_NAME" "${APP_INTENTS_SWIFT_FLAGS[@]}" ${EXTRA_SWIFT_FLAGS[@]+"${EXTRA_SWIFT_FLAGS[@]}"} "${SDK_LINKER_FLAGS[@]}"
   stage_arch_product "$APP_NAME" "$ARCH"
   stage_app_intents_const_values "$ARCH"
   swift build -c "$CONF" --arch "$ARCH" --product "$SAFARI_EXTENSION_NAME" "${SDK_LINKER_FLAGS[@]}"
@@ -688,15 +695,15 @@ ${APP_LOCALIZATIONS_PLIST}
     </array>
 
     <key>SUFeedURL</key>
-    <string>https://raw.githubusercontent.com/sozercan/kaset/main/appcast.xml</string>
+    <string>${SPARKLE_FEED_URL}</string>
     <key>SUPublicEDKey</key>
     <string>qa2zoeXHqn+pluxQSGjn5HyIYA/iFtrEJz7S1BoslpI=</string>
     <key>SUEnableAutomaticChecks</key>
-    <true/>
+    <${SPARKLE_AUTOMATIC_UPDATES}/>
     <key>SUScheduledCheckInterval</key>
     <integer>86400</integer>
     <key>SUAllowsAutomaticUpdates</key>
-    <true/>
+    <${SPARKLE_AUTOMATIC_UPDATES}/>
     <key>SUEnableInstallerLauncherService</key>
     <true/>
 
