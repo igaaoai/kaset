@@ -79,6 +79,18 @@ extension PlaylistDetailView {
         .disabled(playableTracks.isEmpty)
 
         Button {
+            self.shufflePlayAll(
+                detail.tracks, fallbackArtist: detail.author?.name,
+                fallbackAlbum: fallbackAlbum
+            )
+        } label: {
+            self.headerActionLabel(localized: "Shuffle", systemImage: "shuffle", showsTitle: showsTitles)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .disabled(playableTracks.isEmpty)
+
+        Button {
             SongActionsHelper.addSongsToQueueNext(
                 playableTracks,
                 playerService: self.playerService,

@@ -341,6 +341,15 @@ struct KasetApp: App {
         .windowResizability(.contentMinSize)
         .handlesExternalEvents(matching: ["*"])
 
+        MenuBarExtra(isInserted: self.$settings.showMenuBarControls) {
+            MenuBarControlsMenu()
+                .environment(self.playerService)
+        } label: {
+            Image(systemName: "music.note")
+                .accessibilityLabel(Text("Kaset"))
+        }
+        .menuBarExtraStyle(.menu)
+
         Settings {
             SettingsView()
                 .id(self.settings.contentLanguage)

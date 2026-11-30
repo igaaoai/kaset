@@ -744,3 +744,6 @@
 "Installed" = "Geïnstalleerd";
 "Auto-Advance Shorts" = "Shorts automatisch doorspelen";
 "Move to the next Short when the current one ends." = "Ga naar de volgende Short wanneer de huidige afloopt.";
+"Show in Menu Bar" = "Toon in menubalk";
+"Open Kaset" = "Kaset openen";
+"Quit Kaset" = "Stop Kaset";

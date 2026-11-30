@@ -144,8 +144,11 @@ struct PlaylistDetailView: View {
     }
 
     private func headerView(_ detail: PlaylistDetail) -> some View {
-        HStack(alignment: .top, spacing: 20) {
-            CachedAsyncImage(url: detail.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: 180, height: 180)) { image in
+        HStack(alignment: .top, spacing: 24) {
+            CachedAsyncImage(
+                url: detail.thumbnailURL?.highQualityThumbnailURL,
+                targetSize: CGSize(width: Self.headerArtworkSize, height: Self.headerArtworkSize)
+            ) { image in
                 image
                     .resizable()
                     .scaledToFill()
@@ -158,33 +161,49 @@ struct PlaylistDetailView: View {
                             .foregroundStyle(.secondary)
                     }
             }
-            .frame(width: 180, height: 180)
-            .clipShape(.rect(cornerRadius: 8))
+            .frame(width: Self.headerArtworkSize, height: Self.headerArtworkSize)
+            .clipShape(.rect(cornerRadius: 10, style: .continuous))
+            .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(self.contentKindText(for: detail))
-                    .font(.subheadline)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
 
                 Text(detail.title)
-                    .font(.title)
-                    .fontWeight(.bold)
+                    .font(.largeTitle.bold())
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
 
                 self.headerAuthorView(detail)
 
                 Text(self.metadataText(for: detail))
-                    .font(.subheadline)
+                    .font(.callout)
                     .foregroundStyle(.secondary)
-                    .padding(.top, 4)
+                    .padding(.top, 2)
 
-                Spacer(minLength: 24)
+                if let description = detail.description?.trimmingCharacters(in: .whitespacesAndNewlines),
+                   !description.isEmpty
+                {
+                    Text(description)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                        .textSelection(.enabled)
+                        .help(description)
+                        .padding(.top, 2)
+                }
+
+                Spacer(minLength: 20)
 
                 self.headerButtons(detail)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+
+    private static let headerArtworkSize: CGFloat = 220
 
     @ViewBuilder
     private func headerAuthorView(_ detail: PlaylistDetail) -> some View {
@@ -200,13 +219,13 @@ struct PlaylistDetailView: View {
                         .buttonStyle(.plain)
                     } else {
                         Text(artist.name)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
 
                     if index < artists.count - 1 {
                         Text(verbatim: ", ")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -429,6 +448,22 @@ struct PlaylistDetailView: View {
         guard !cleanedTracks.isEmpty else { return }
         self.playAndLoadFullPlaylist(
             initial: cleanedTracks, startingAt: 0,
+            fallbackArtist: fallbackArtist, fallbackAlbum: fallbackAlbum
+        )
+    }
+
+    func shufflePlayAll(
+        _ tracks: [Song], fallbackArtist: String? = nil, fallbackAlbum: Album? = nil
+    ) {
+        let cleanedTracks = self.playableTracks(
+            tracks, fallbackArtist: fallbackArtist, fallbackAlbum: fallbackAlbum
+        )
+        guard !cleanedTracks.isEmpty else { return }
+        if self.playerService.shuffleMode == .off {
+            self.playerService.setShuffleMode(.on)
+        }
+        self.playAndLoadFullPlaylist(
+            initial: cleanedTracks, startingAt: Int.random(in: cleanedTracks.indices),
             fallbackArtist: fallbackArtist, fallbackAlbum: fallbackAlbum
         )
     }

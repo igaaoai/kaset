@@ -744,3 +744,6 @@
 "Installed" = "설치됨";
 "Auto-Advance Shorts" = "Shorts 자동 넘기기";
 "Move to the next Short when the current one ends." = "현재 Shorts가 끝나면 다음 Shorts로 이동합니다.";
+"Show in Menu Bar" = "메뉴 막대에 표시";
+"Open Kaset" = "Kaset 열기";
+"Quit Kaset" = "Kaset 종료";

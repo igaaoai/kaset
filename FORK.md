@@ -10,6 +10,25 @@ A personal fork of [sozercan/kaset](https://github.com/sozercan/kaset), built lo
   - and the track hasn't reached 3 s.
 
   It then requests native playback at 1.5, 3, 6 and 12 s. It's triggered after a full page load, after an unexpected early pause (at most twice per track occurrence), and when the app becomes active. A mid-song pause, such as unplugging headphones, is never resumed.
+- **Lighter.**
+  - The large Liquid Glass containers are no longer interactive. On a long playlist page, the interactive "flex" effect forced a full-window layout every frame: 35–50% CPU, visible or hidden.
+  - The queue is no longer copied on every bridge message.
+  - While the page is hidden, bridge updates are throttled to every 5 s (full rate at the start and end of a track) and lyrics polling slows down.
+  - Ad detection on DOM mutations is debounced.
+  - Audio quality is reapplied only when the video element changes. It used to rely on `requestAnimationFrame`, which never fires while hidden.
+  - Up Next injection is skipped while hidden and retried when the app comes back.
+- **More reliable.**
+  - A mid-track stall watchdog requests play after 20 s, and reloads at the same position after 45 s once there's network.
+  - A track that never starts is skipped after recovery is exhausted.
+  - YouTube Music's activity timestamp stays fresh, and its "still listening" prompt is confirmed only while playback is wanted.
+  - The playback page is recycled with a full load after 90 minutes, at the next track change.
+- **Visual polish.**
+  - YouTube cards keep a consistent 16:9 size, and player bar icons show tooltips.
+  - The song title area grows on wide windows, and the queue panel uses the same glass as the other panels.
+  - Empty states use `ContentUnavailableView`.
+  - Now Playing has larger type and a backdrop cross-fade, and respects Reduce Motion.
+  - Album and playlist headers have larger artwork with a shadow, a large title and the playlist description, plus a **Shuffle** button.
+- **Menu bar controls** (Settings → Music → Show in Menu Bar, on by default): the current track, Play/Pause, Next, Previous, Like, Open Kaset and Quit Kaset. Strings are translated into all 18 locales.
 - **Diagnostics.** The log now shows why router navigation falls back to a full page load, and why Up Next injection fails.
 - **Local build without a Developer ID** (`Scripts/build-fork.sh`):
   - It uses its own bundle ID (`com.igaaoai.Kaset`), so it never shares a container, settings or session with the upstream app.
@@ -43,4 +62,10 @@ Atualizado em 30/11/2026.
 - **Navegação interna** (`Router navigation started`): funciona no fork, então as trocas de faixa não recarregam mais a página inteira. No 0.14.2 oficial ela falhava em toda troca.
 - **Ainda falha:** a injeção do "Up Next" quando a janela está escondida (`queue-readback-timeout`). O gapless fica indisponível com o app escondido, e a troca cai na navegação interna.
 - **Upstream:** a correção (sem as adaptações do fork) foi enviada como PR [sozercan/kaset#654](https://github.com/sozercan/kaset/pull/654), do branch `fix/hidden-window-autoplay`, testado sobre o `main` oficial. A issue #653 ganhou um comentário com a causa e os resultados. A cópia de trabalho do PR fica em `~/Work/kaset-pr` (git worktree).
-- **Próximo passo:** analisar o código inteiro em busca de desempenho (leveza e velocidade), visual e melhorias gerais, como o usuário pediu.
+- **Análise geral feita** (30/11/2026): desempenho, visual e confiabilidade, cruzando com as 88 issues abertas. Ondas 1 a 4 implementadas, menos estes itens, deixados de fora de propósito:
+  - painéis de letra e fila empurrarem o conteúdo: cada tela posiciona a própria barra do player, e sem poder clicar no app não dá pra validar o layout;
+  - barra lateral nativa: o projeto escolheu de propósito a versão atual por causa da cor dos ícones (#336);
+  - janela mínima menor: alto risco nos breakpoints da barra do player;
+  - continuar tocando músicas parecidas no fim da fila: precisa validar a API com o `api-explorer`;
+  - exportar diagnóstico e refazer o login.
+- **Medição depois das ondas 1–2** (escondido, tocando): ~7% de CPU no total (Kaset 0,6%, WebContent 4,7%, GPU 1,5%), contra ~12,5% antes e até ~59% com o vidro interativo travado.

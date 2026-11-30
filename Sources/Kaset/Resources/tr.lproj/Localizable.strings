@@ -744,3 +744,6 @@
 "Installed" = "Yüklü";
 "Auto-Advance Shorts" = "Shorts'ları Otomatik İlerlet";
 "Move to the next Short when the current one ends." = "Geçerli Short bittiğinde sonrakine geç.";
+"Show in Menu Bar" = "Menü Çubuğunda Göster";
+"Open Kaset" = "Kaset'i Aç";
+"Quit Kaset" = "Kaset'ten Çık";

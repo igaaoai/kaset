@@ -742,3 +742,6 @@
 "Installed" = "インストール済み";
 "Auto-Advance Shorts" = "ショートを自動で次へ";
 "Move to the next Short when the current one ends." = "再生中のショートが終わったら次のショートに移動します。";
+"Show in Menu Bar" = "メニューバーに表示";
+"Open Kaset" = "Kasetを開く";
+"Quit Kaset" = "Kasetを終了";

@@ -744,3 +744,6 @@
 "Installed" = "Instalada";
 "Auto-Advance Shorts" = "Avanzar Shorts automáticamente";
 "Move to the next Short when the current one ends." = "Pasa al siguiente Short cuando termina el actual.";
+"Show in Menu Bar" = "Mostrar en la barra de menús";
+"Open Kaset" = "Abrir Kaset";
+"Quit Kaset" = "Salir de Kaset";

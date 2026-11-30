@@ -12,6 +12,7 @@ final class SettingsManager {
         static let appSource = "settings.appSource"
         static let appExperience = "settings.appExperience"
         static let showNowPlayingNotifications = "settings.showNowPlayingNotifications"
+        static let showMenuBarControls = "settings.showMenuBarControls"
         static let defaultLaunchPage = "settings.defaultLaunchPage"
         static let hapticFeedbackEnabled = "settings.hapticFeedbackEnabled"
         static let rememberPlaybackSettings = "settings.rememberPlaybackSettings"
@@ -257,6 +258,12 @@ final class SettingsManager {
     var showNowPlayingNotifications: Bool {
         didSet {
             self.defaults.set(self.showNowPlayingNotifications, forKey: Keys.showNowPlayingNotifications)
+        }
+    }
+
+    var showMenuBarControls: Bool {
+        didSet {
+            self.defaults.set(self.showMenuBarControls, forKey: Keys.showMenuBarControls)
         }
     }
 
@@ -528,6 +535,7 @@ final class SettingsManager {
         }
         self.appearance = Self.loadAppearance(from: defaults)
         self.showNowPlayingNotifications = defaults.object(forKey: Keys.showNowPlayingNotifications) as? Bool ?? true
+        self.showMenuBarControls = defaults.object(forKey: Keys.showMenuBarControls) as? Bool ?? true
         self.hapticFeedbackEnabled = defaults.object(forKey: Keys.hapticFeedbackEnabled) as? Bool ?? true
         self.rememberPlaybackSettings = defaults.object(forKey: Keys.rememberPlaybackSettings) as? Bool ?? false
 
