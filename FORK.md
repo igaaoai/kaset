@@ -68,4 +68,4 @@ Atualizado em 30/11/2026.
   - janela mínima menor: alto risco nos breakpoints da barra do player;
   - continuar tocando músicas parecidas no fim da fila: precisa validar a API com o `api-explorer`;
   - exportar diagnóstico e refazer o login.
-- **Medição depois das ondas 1–2** (escondido, tocando): ~7% de CPU no total (Kaset 0,6%, WebContent 4,7%, GPU 1,5%), contra ~12,5% antes e até ~59% com o vidro interativo travado.
+- **Medição na tela de playlist longa, janela visível, versão final:** Kaset 1,8% (antes 35–50%), ~11% no total. Na versão final, depois das ondas 1–2, escondido e tocando: ~7% de CPU no total (Kaset 0,6%, WebContent 4,7%, GPU 1,5%), contra ~12,5% antes e até ~59% com o vidro interativo travado.
