@@ -42,4 +42,5 @@ Atualizado em 30/11/2026.
 - **Medição** (tocando, logo após abrir): app 132 MB, WebContent 285 MB, GPU 41 MB, rede 27 MB (~485 MB no total) e ~12% de CPU. O oficial, após 3,5 h aberto, tinha ~850 MB. Falta comparar os dois com o mesmo tempo de uso.
 - **Navegação interna** (`Router navigation started`): funciona no fork, então as trocas de faixa não recarregam mais a página inteira. No 0.14.2 oficial ela falhava em toda troca.
 - **Ainda falha:** a injeção do "Up Next" quando a janela está escondida (`queue-readback-timeout`). O gapless fica indisponível com o app escondido, e a troca cai na navegação interna.
+- **Upstream:** a correção (sem as adaptações do fork) foi enviada como PR [sozercan/kaset#654](https://github.com/sozercan/kaset/pull/654), do branch `fix/hidden-window-autoplay`, testado sobre o `main` oficial. A issue #653 ganhou um comentário com a causa e os resultados. A cópia de trabalho do PR fica em `~/Work/kaset-pr` (git worktree).
 - **Próximo passo:** analisar o código inteiro em busca de desempenho (leveza e velocidade), visual e melhorias gerais, como o usuário pediu.
