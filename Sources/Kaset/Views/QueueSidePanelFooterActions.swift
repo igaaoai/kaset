@@ -35,7 +35,7 @@ struct QueueFooterActions: View {
 
     private var canSaveQueueAsPlaylist: Bool {
         self.authService.hasPersonalAccount
-            && !self.playerService.queue.isEmpty
+            && !self.playerService.isQueueEmpty
             && !self.isSavingPlaylist
             && self.playerService.ytMusicClient != nil
     }
@@ -71,7 +71,7 @@ struct QueueFooterActions: View {
                     systemImage: "shuffle",
                     helpText: String(localized: "Shuffle the queue, keeping the current song first."),
                     accessibilityLabel: String(localized: "Shuffle"),
-                    isEnabled: !self.playerService.queue.isEmpty
+                    isEnabled: !self.playerService.isQueueEmpty
                 ) {
                     self.playerService.shuffleQueue()
                 }
@@ -98,7 +98,7 @@ struct QueueFooterActions: View {
                     systemImage: "trash",
                     helpText: String(localized: "Clear the entire queue and stop playback."),
                     accessibilityLabel: String(localized: "Clear Queue"),
-                    isEnabled: !self.playerService.queue.isEmpty,
+                    isEnabled: !self.playerService.isQueueEmpty,
                     tint: .red
                 ) {
                     let intent = self.playerService.beginMusicPlaybackIntent()

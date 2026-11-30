@@ -473,6 +473,7 @@ private extension PlayerService {
         if self.duration != duration {
             self.duration = duration
         }
+        self.notePlaybackProgressForWatchdog(progress)
 
         if isPlaying {
             guard !self.isExplicitPauseIntentActive else {

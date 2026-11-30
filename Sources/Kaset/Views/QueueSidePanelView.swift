@@ -14,7 +14,7 @@ struct QueueSidePanelView: View {
             Divider()
                 .opacity(0.3)
 
-            if self.playerService.queue.isEmpty {
+            if self.playerService.isQueueEmpty {
                 self.emptyQueueView
             } else {
                 QueueListControllerRepresentable(
@@ -698,7 +698,7 @@ private struct QueueSidePanelHeader: View {
 
             Spacer()
 
-            Text("\(self.playerService.queue.count) songs", comment: "Queue song count")
+            Text("\(self.playerService.queueCount) songs", comment: "Queue song count")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 

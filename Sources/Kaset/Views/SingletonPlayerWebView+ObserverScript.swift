@@ -260,6 +260,28 @@ extension SingletonPlayerWebView {
             let lastAirPlayVideo;
             let lastAirPlayConnected;
             const UPDATE_THROTTLE_MS = 500;
+            const HIDDEN_UPDATE_THROTTLE_MS = 5000;
+            const HIDDEN_FULL_RATE_TAIL_SECONDS = 12;
+
+            function currentUpdateThrottleMs() {
+                if (document.visibilityState !== 'hidden') return UPDATE_THROTTLE_MS;
+                const video = document.querySelector('video');
+                if (!video || video.paused) return UPDATE_THROTTLE_MS;
+                const remaining = video.duration - video.currentTime;
+                if (!Number.isFinite(remaining) || remaining < HIDDEN_FULL_RATE_TAIL_SECONDS) {
+                    return UPDATE_THROTTLE_MS;
+                }
+                if (video.currentTime < HIDDEN_FULL_RATE_TAIL_SECONDS) return UPDATE_THROTTLE_MS;
+                return HIDDEN_UPDATE_THROTTLE_MS;
+            }
+
+            if (window.__kasetVisibilityUpdateHandler) {
+                document.removeEventListener('visibilitychange', window.__kasetVisibilityUpdateHandler);
+            }
+            window.__kasetVisibilityUpdateHandler = () => {
+                if (document.visibilityState === 'visible') sendUpdate(true);
+            };
+            document.addEventListener('visibilitychange', window.__kasetVisibilityUpdateHandler);
             const POLL_INTERVAL_MS = 1000;
             const TRACK_ENDED_IDENTITY_RETRY_INTERVAL_MS = 100;
             const TRACK_ENDED_IDENTITY_RETRY_WINDOW_MS = 5000;
@@ -430,13 +452,19 @@ extension SingletonPlayerWebView {
                 }
                 attachVideoListeners();
 
+                let videoObserverRefreshTimer = null;
                 const videoObserver = new MutationObserver(() => {
-                    refreshAdObserver();
-                    sendAirPlayStatus();
                     const video = document.querySelector('video');
                     if (video && !video.__kasetListenersAttached) {
                         attachVideoListeners();
                     }
+                    sendAirPlayStatus();
+                    if (videoObserverRefreshTimer !== null) return;
+                    videoObserverRefreshTimer = setTimeout(() => {
+                        videoObserverRefreshTimer = null;
+                        refreshAdObserver();
+                        confirmStillListeningPrompt();
+                    }, 250);
                 });
                 videoObserver.observe(document.body, { childList: true, subtree: true });
             }
@@ -613,6 +641,7 @@ extension SingletonPlayerWebView {
             let lastLyricsBucket = null;
             const LYRICS_MAX_POLL_INTERVAL_MS = 250;
             const LYRICS_MIN_POLL_INTERVAL_MS = 50;
+            const HIDDEN_LYRICS_POLL_INTERVAL_MS = 1000;
 
             function currentLyricsBucket(timeMs) {
                 if (!Array.isArray(lyricsLineRanges) || lyricsLineRanges.length === 0) {
@@ -667,11 +696,14 @@ extension SingletonPlayerWebView {
                 const delay = boundaryDelay === null
                     ? LYRICS_MAX_POLL_INTERVAL_MS
                     : Math.max(minBoundaryDelay, Math.min(LYRICS_MAX_POLL_INTERVAL_MS, boundaryDelay));
+                const effectiveDelay = document.visibilityState === 'hidden'
+                    ? Math.max(delay, HIDDEN_LYRICS_POLL_INTERVAL_MS)
+                    : delay;
                 lyricsPollTimeoutId = setTimeout(() => {
                     lyricsPollTimeoutId = null;
                     const nextBucket = sendLyricsLineUpdate(false);
                     scheduleNextLyricsPoll(nextBucket);
-                }, delay);
+                }, effectiveDelay);
             }
 
 
@@ -811,16 +843,34 @@ extension SingletonPlayerWebView {
                 }));
             }
 
+            function confirmStillListeningPrompt() {
+                if (window.__kasetPlaybackSuppressed || window.__kasetBlockAutoplay) return;
+                const video = document.querySelector('video');
+                if (!video || !video.paused || video.ended) return;
+                const prompt = document.querySelector('ytmusic-you-there-renderer');
+                if (!prompt) return;
+                const dialog = prompt.closest('tp-yt-paper-dialog');
+                if (!dialog || dialog.hidden || dialog.style.display === 'none'
+                    || dialog.getAttribute('aria-hidden') === 'true') return;
+                const button = prompt.querySelector('button, yt-button-renderer, tp-yt-paper-button');
+                if (button) button.click();
+            }
+
+            function refreshUserActivityTimestamp(isPlaying) {
+                if (isPlaying) window._lact = Date.now();
+            }
+
             function sendUpdate(force = false) {
                 const now = __kasetEventTimestampMilliseconds();
                 if (!force) {
                     const elapsed = now - lastUpdateTime;
-                    if (elapsed < UPDATE_THROTTLE_MS) {
+                    const throttleMs = currentUpdateThrottleMs();
+                    if (elapsed < throttleMs) {
                         if (!trailingUpdateTimeoutId) {
                             trailingUpdateTimeoutId = setTimeout(() => {
                                 trailingUpdateTimeoutId = null;
                                 sendUpdate(true);
-                            }, UPDATE_THROTTLE_MS - elapsed);
+                            }, throttleMs - elapsed);
                         }
                         return;
                     }
@@ -833,6 +883,7 @@ extension SingletonPlayerWebView {
                 try {
                     const video = document.querySelector('video');
                     let isPlaying = video ? !video.paused : false;
+                    refreshUserActivityTimestamp(isPlaying);
 
                     const progressBar = document.querySelector('#progress-bar');
                     const mediaTiming = __kasetMediaTiming(video, progressBar);

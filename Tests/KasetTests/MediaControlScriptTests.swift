@@ -653,13 +653,13 @@ struct MediaControlScriptTests {
         let context = try #require(JSContext())
         self.evaluate(
             """
-            var pendingRafCallbacks = [];
-            function requestAnimationFrame(callback) {
-                pendingRafCallbacks.push(callback);
-                return pendingRafCallbacks.length;
+            var pendingTimerCallbacks = [];
+            function setTimeout(callback) {
+                pendingTimerCallbacks.push(callback);
+                return pendingTimerCallbacks.length;
             }
-            function runNextAnimationFrame() {
-                var callback = pendingRafCallbacks.shift();
+            function runNextTimer() {
+                var callback = pendingTimerCallbacks.shift();
                 if (callback) {
                     callback();
                 }
@@ -708,12 +708,12 @@ struct MediaControlScriptTests {
             in: context
         )
 
-        let pendingBeforeDrain = context.evaluateScript("pendingRafCallbacks.length")?.toInt32() ?? -1
+        let pendingBeforeDrain = context.evaluateScript("pendingTimerCallbacks.length")?.toInt32() ?? -1
         #expect(pendingBeforeDrain == 1)
 
-        self.evaluate("runNextAnimationFrame();", in: context)
+        self.evaluate("runNextTimer();", in: context)
 
-        let pendingAfterDrain = context.evaluateScript("pendingRafCallbacks.length")?.toInt32() ?? -1
+        let pendingAfterDrain = context.evaluateScript("pendingTimerCallbacks.length")?.toInt32() ?? -1
         let audioQualityCallCount = context.evaluateScript("audioQualityCalls.length")?.toInt32() ?? -1
 
         #expect(pendingAfterDrain == 0)

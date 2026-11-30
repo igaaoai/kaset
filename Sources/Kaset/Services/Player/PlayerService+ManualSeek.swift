@@ -14,7 +14,7 @@ extension PlayerService {
         self.clearRestoredPlaybackSessionState()
         self.progress = self.duration
 
-        if !self.queue.isEmpty,
+        if !self.isQueueEmpty,
            self.repeatMode != .one,
            self.canAdvanceNativeQueueAfterTrackEnd
         {
@@ -62,7 +62,7 @@ extension PlayerService {
     }
 
     private var shouldSynchronizeWebViewForTerminalManualSeekToEnd: Bool {
-        if self.queue.isEmpty {
+        if self.isQueueEmpty {
             return !(self.repeatMode == .one && (self.currentTrack != nil || self.pendingPlayVideoId != nil))
         }
 

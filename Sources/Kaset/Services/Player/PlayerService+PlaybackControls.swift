@@ -358,6 +358,7 @@ extension PlayerService {
         let shouldRecordInteraction = !self.hasUserInteractedThisSession
 
         self.cancelAutoplayStallRecovery()
+        self.startPlaybackWatchdogIfNeeded()
         guard shouldHideMiniPlayer || didStartPlayback || shouldRecordInteraction else { return }
 
         self.showMiniPlayer = false
@@ -650,13 +651,13 @@ extension PlayerService {
            !self.queueEntries.isEmpty
         {
             var targetIndex: Int?
-            if self.currentIndex < self.queue.count - 1 {
+            if self.currentIndex < self.queueCount - 1 {
                 targetIndex = self.currentIndex + 1
             } else if self.repeatMode == .all {
                 targetIndex = 0
             } else if self.mixContinuationToken != nil {
                 let sourceContext = self.queuePlaybackContext
-                let previousCount = self.queue.count
+                let previousCount = self.queueCount
                 await self.fetchMoreMixSongsIfNeeded()
                 guard !Task.isCancelled,
                       self.acceptsMusicPlaybackIntent(intent),
@@ -664,7 +665,7 @@ extension PlayerService {
                 else {
                     return false
                 }
-                if self.queue.count > previousCount {
+                if self.queueCount > previousCount {
                     targetIndex = self.currentIndex + 1
                 }
             }
@@ -748,20 +749,20 @@ extension PlayerService {
         startsPaused: Bool = false
     ) async -> Bool {
         let intent = suppliedIntent ?? self.currentMusicPlaybackIntent
-        guard self.acceptsMusicPlaybackIntent(intent), !self.queue.isEmpty else { return false }
+        guard self.acceptsMusicPlaybackIntent(intent), !self.isQueueEmpty else { return false }
 
         let sourceIndex = sourceEntryID.flatMap { self.queueEntryIDs.firstIndex(of: $0) }
-            ?? (currentEntryRepresentsSource && self.queue.indices.contains(self.currentIndex)
+            ?? (currentEntryRepresentsSource && self.queueIndices.contains(self.currentIndex)
                 ? self.currentIndex
                 : nil)
-        let targetIndex: Int? = if let sourceIndex, sourceIndex < self.queue.count - 1 {
+        let targetIndex: Int? = if let sourceIndex, sourceIndex < self.queueCount - 1 {
             sourceIndex + 1
         } else if sourceIndex != nil, self.repeatMode == .all {
             0
         } else if sourceIndex == nil {
-            self.queue.indices.contains(self.currentIndex)
+            self.queueIndices.contains(self.currentIndex)
                 ? self.currentIndex
-                : self.queue.indices.first
+                : self.queueIndices.first
         } else {
             nil
         }
@@ -916,7 +917,7 @@ extension PlayerService {
     }
 
     func advanceQueueStateForNativeNavigation(to index: Int) {
-        guard let song = self.queue[safe: index] else { return }
+        guard let song = self.queueSong(at: index) else { return }
 
         self.beginPlaybackNavigation()
         let trackChanged = self.currentTrack?.videoId != song.videoId

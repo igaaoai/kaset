@@ -21,7 +21,10 @@ struct AutoplayStallRecoveryTests {
         var playRequests = 0
         playerService.autoplayStallRecoveryPlayAction = { playRequests += 1 }
 
-        playerService.scheduleAutoplayStallRecovery(delays: [.milliseconds(5), .milliseconds(5)])
+        playerService.scheduleAutoplayStallRecovery(
+            delays: [.milliseconds(5), .milliseconds(5)],
+            skipsTrackWhenExhausted: false
+        )
         await playerService.autoplayStallRecoveryTask?.value
 
         #expect(playRequests == 2)
@@ -82,7 +85,7 @@ struct AutoplayStallRecoveryTests {
         let task = playerService.autoplayStallRecoveryTask
         #expect(task != nil)
         task?.cancel()
-        playerService.scheduleAutoplayStallRecovery(delays: [.milliseconds(5)])
+        playerService.scheduleAutoplayStallRecovery(delays: [.milliseconds(5)], skipsTrackWhenExhausted: false)
         await playerService.autoplayStallRecoveryTask?.value
 
         #expect(playRequests == 1)
@@ -115,6 +118,33 @@ struct AutoplayStallRecoveryTests {
         }
 
         #expect(scheduled == PlayerService.autoplayStallUnexpectedPauseLimit)
+    }
+
+    @Test("A track that never starts is skipped when another track is queued")
+    func neverStartingTrackIsSkipped() async {
+        let playerService = self.makeStalledPlayerService()
+        playerService.setYTMusicClient(MockYTMusicClient())
+        await playerService.playQueue(
+            [
+                Song(id: "a", title: "A", artists: [], videoId: "stalled-video"),
+                Song(id: "b", title: "B", artists: [], videoId: "next-video"),
+            ],
+            startingAt: 0
+        )
+        playerService.state = .loading
+        playerService.shouldResumeAfterInterruption = true
+        playerService.isExplicitPauseIntentActive = false
+        playerService.progress = 0
+        var playRequests = 0
+        var skips = 0
+        playerService.autoplayStallRecoveryPlayAction = { playRequests += 1 }
+        playerService.autoplayStallSkipAction = { skips += 1 }
+
+        playerService.scheduleAutoplayStallRecovery(delays: [.milliseconds(5)], skipGrace: .milliseconds(5))
+        await playerService.autoplayStallRecoveryTask?.value
+
+        #expect(playRequests == 1)
+        #expect(skips == 1)
     }
 
     @Test("Nothing is scheduled when playback is not awaiting confirmation")

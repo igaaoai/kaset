@@ -18,7 +18,7 @@ struct QueueView: View {
                 self.contentView
             }
             .frame(width: 280)
-            .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
+            .compatGlass(in: .rect(cornerRadius: 20))
             .compatGlassID("queuePanel", in: self.queueNamespace)
         }
         .compatGlassTransition(.materialize)
@@ -33,7 +33,7 @@ struct QueueView: View {
 
             Spacer()
 
-            if self.playerService.queue.count > 1 {
+            if self.playerService.queueCount > 1 {
                 Button {
                     self.playerService.clearQueue()
                 } label: {
@@ -62,7 +62,7 @@ struct QueueView: View {
 
     @ViewBuilder
     private var contentView: some View {
-        if self.playerService.queue.isEmpty {
+        if self.playerService.isQueueEmpty {
             self.emptyQueueView
         } else {
             self.queueListView

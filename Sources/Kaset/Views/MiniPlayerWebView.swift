@@ -461,6 +461,14 @@ final class SingletonPlayerWebView {
     var activeDocumentNavigation: WKNavigation?
     var activeDocumentNavigationID: Int?
     private var committedDocumentID: Int?
+    private var committedDocumentAt: ContinuousClock.Instant?
+    nonisolated static let playbackDocumentRecycleAge: Duration = .seconds(90 * 60)
+
+    var isPlaybackDocumentDueForRecycle: Bool {
+        guard let committedDocumentAt = self.committedDocumentAt else { return false }
+        return ContinuousClock.now - committedDocumentAt >= Self.playbackDocumentRecycleAge
+    }
+
     var isDocumentNavigationInProgress = false
     private(set) var documentGeneration = WebPlaybackDocumentGeneration()
     private(set) var documentNavigationStartedAtMilliseconds: Double?
@@ -803,7 +811,11 @@ final class SingletonPlayerWebView {
         self.logger.info("Will apply volume \(currentVolume) after page load")
 
         let requiresSameVideoReload = strategy == .forceFullPageWhenSameVideoId && videoId == previousVideoId
+        if self.isPlaybackDocumentDueForRecycle, !requiresSameVideoReload {
+            self.logger.info("Recycling the playback document after long use")
+        }
         let canUseRouter = !requiresSameVideoReload
+            && !self.isPlaybackDocumentDueForRecycle
             && self.committedDocumentID != nil
             && self.documentGeneration.accepts(generation: self.documentGeneration.currentGeneration)
             && WebPlaybackDocumentGeneration.isExpectedPlaybackURL(
@@ -1707,6 +1719,7 @@ extension SingletonPlayerWebView {
         guard webView === self.webView else { return }
         if self.commitDocumentNavigation(navigation, in: webView) {
             self.committedDocumentID = self.activeDocumentNavigationID ?? self.pendingDocumentID
+            self.committedDocumentAt = ContinuousClock.now
         }
         if let navigation,
            let cancelledNavigation = self.cancelledDocumentNavigations[navigation]

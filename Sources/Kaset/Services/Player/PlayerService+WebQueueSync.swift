@@ -34,7 +34,7 @@ extension PlayerService {
         }
 
         SingletonPlayerWebView.shared.currentVideoId = observedVideoId
-        if observedVideoId == previousVideoId, !self.queue.isEmpty {
+        if observedVideoId == previousVideoId, !self.isQueueEmpty {
             let queueEntryID = self.currentQueueEntryID
             Task { [queueEntryID] in
                 await self.fetchSongMetadata(
@@ -133,13 +133,17 @@ extension PlayerService {
     func syncWebQueue() {
         guard self.state == .playing || self.state == .paused else { return }
         guard !SingletonPlayerWebView.shared.isDocumentNavigationInProgress else { return }
+        guard !SingletonPlayerWebView.shared.isPlaybackDocumentDueForRecycle else {
+            self.clearWebQueueInjectionState()
+            return
+        }
         guard self.activePlaybackOwnsCurrentQueueEntry else {
             self.clearWebQueueInjectionState()
             return
         }
 
         guard let nextIndex = self.expectedQueueIndexAfterCurrentTrack(),
-              let nextSong = self.queue[safe: nextIndex],
+              let nextSong = self.queueSong(at: nextIndex),
               let sourceVideoId = self.expectedPlaybackVideoId
         else {
             self.clearWebQueueInjectionState()
@@ -191,7 +195,7 @@ extension PlayerService {
             guard self.injectedWebQueueVideoId == nil,
                   self.pendingWebQueueInjectionVideoId == nil,
                   let nextIndex = self.expectedQueueIndexAfterCurrentTrack(),
-                  self.queue[safe: nextIndex]?.videoId == videoId
+                  self.queueSong(at: nextIndex)?.videoId == videoId
             else { return }
             self.syncWebQueue()
         }
@@ -232,6 +236,10 @@ extension PlayerService {
             if self.injectedWebQueueVideoId == videoId {
                 self.injectedWebQueueVideoId = nil
             }
+            if reason == "page-hidden" {
+                self.logger.debug("Web queue injection deferred until the page is visible")
+                return
+            }
             self.logger.warning("Web queue injection failed for \(videoId): \(reason ?? "unknown", privacy: .public)")
             if reason == "queue-source-not-ready" {
                 self.scheduleWebQueueInjectionRetry(videoId: videoId)
@@ -240,7 +248,7 @@ extension PlayerService {
         }
 
         guard let nextIndex = self.expectedQueueIndexAfterCurrentTrack(),
-              self.queue[safe: nextIndex]?.videoId == videoId
+              self.queueSong(at: nextIndex)?.videoId == videoId
         else {
             if self.injectedWebQueueVideoId == videoId {
                 self.injectedWebQueueVideoId = nil
@@ -258,18 +266,18 @@ extension PlayerService {
         self.activePlaybackOwnsCurrentQueueEntry
             && (
                 self.repeatMode == .one
-                    || self.currentIndex < self.queue.count - 1
+                    || self.currentIndex < self.queueCount - 1
                     || self.repeatMode == .all
                     || self.mixContinuationToken != nil
             )
     }
 
     func expectedQueueIndexAfterCurrentTrack() -> Int? {
-        guard !self.queue.isEmpty else { return nil }
+        guard !self.isQueueEmpty else { return nil }
         if self.repeatMode == .one {
             return self.currentIndex
         }
-        if self.currentIndex < self.queue.count - 1 {
+        if self.currentIndex < self.queueCount - 1 {
             return self.currentIndex + 1
         }
         if self.repeatMode == .all {
@@ -335,7 +343,7 @@ extension PlayerService {
     ) -> Bool {
         guard self.repeatMode == .all,
               self.expectedQueueIndexAfterCurrentTrack() == 0,
-              let currentQueueSong = self.queue[safe: self.currentIndex],
+              let currentQueueSong = self.queueSong(at: self.currentIndex),
               let firstQueueSong = self.queue.first
         else {
             return false
@@ -364,7 +372,7 @@ extension PlayerService {
         guard trackChanged,
               self.shouldSuppressAutoplayAfterQueueEnd,
               self.activePlaybackOwnsCurrentQueueEntry,
-              let currentQueueSong = self.queue[safe: self.currentIndex],
+              let currentQueueSong = self.queueSong(at: self.currentIndex),
               !self.observedTrackMatchesSong(
                   observedVideoId: observedVideoId,
                   title: title,
@@ -397,7 +405,7 @@ extension PlayerService {
         }
 
         guard self.isKasetInitiatedPlayback,
-              !self.queue.isEmpty,
+              !self.isQueueEmpty,
               self.activePlaybackOwnsCurrentQueueEntry
         else {
             return false
@@ -455,7 +463,7 @@ extension PlayerService {
         trackChanged: Bool
     ) {
         guard self.isKasetInitiatedPlayback,
-              let intendedSong = self.queue[safe: self.currentIndex],
+              let intendedSong = self.queueSong(at: self.currentIndex),
               self.protectedQueueNavigationVideoId == intendedSong.videoId,
               let observedVideoId = self.normalizedPlaybackVideoId(observedVideoId),
               observedVideoId != intendedSong.videoId
@@ -500,7 +508,7 @@ extension PlayerService {
         playbackOccurrence: MusicPlaybackOccurrence?
     ) -> Bool {
         guard trackChanged,
-              !self.queue.isEmpty,
+              !self.isQueueEmpty,
               self.songNearingEnd,
               self.activePlaybackOwnsCurrentQueueEntry
         else {
@@ -531,7 +539,7 @@ extension PlayerService {
 
         self.songNearingEnd = false
         if let expectedNextIndex = self.expectedQueueIndexAfterCurrentTrack(),
-           let expectedNextTrack = self.queue[safe: expectedNextIndex]
+           let expectedNextTrack = self.queueSong(at: expectedNextIndex)
         {
             if !self.observedTrackMatchesSong(
                 observedVideoId: observedVideoId,
@@ -653,7 +661,7 @@ extension PlayerService {
         thumbnailUrl: String,
         trackChanged: Bool
     ) -> Bool {
-        guard !self.queue.isEmpty,
+        guard !self.isQueueEmpty,
               self.activePlaybackOwnsCurrentQueueEntry,
               let observedVideoId = self.normalizedPlaybackVideoId(observedVideoId),
               let currentQueueEntry = self.queueEntries[safe: self.currentIndex],
@@ -945,7 +953,7 @@ extension PlayerService {
         var terminalOccurrence = suppliedTerminalOccurrence
         var endedNavigationContext = self.playbackNavigationContext
         var endedEntryID = self.queueEntryIDOwningCurrentPlayback
-        while !self.queue.isEmpty,
+        while !self.isQueueEmpty,
               self.expectedQueueIndexAfterCurrentTrack() == nil,
               self.nativeQueueMaintenanceTask != nil
         {
@@ -973,7 +981,7 @@ extension PlayerService {
             self.clearWebQueueInjectionState()
         }
         guard self.activePlaybackOwnsCurrentQueueEntry,
-              !self.queue.isEmpty
+              !self.isQueueEmpty
         else {
             if self.repeatMode == .one, self.currentTrack != nil || self.pendingPlayVideoId != nil {
                 await self.replayCurrentSongForRepeatOneWithoutQueueAfterTrackEnd(
@@ -1026,7 +1034,7 @@ extension PlayerService {
         }
 
         if let observedVideoId = self.normalizedPlaybackVideoId(observedVideoId) {
-            let currentQueueVideoId = self.queue[safe: self.currentIndex]?.videoId
+            let currentQueueVideoId = self.queueSong(at: self.currentIndex)?.videoId
             let expectedCurrentVideoId = currentQueueVideoId ?? self.currentTrack?.videoId ?? self.pendingPlayVideoId
             if let expectedCurrentVideoId, expectedCurrentVideoId != observedVideoId {
                 if self.repeatMode == .one {
@@ -1068,7 +1076,7 @@ extension PlayerService {
 
         if allowsNativeQueueHandoff,
            let expectedIndex = self.expectedQueueIndexAfterCurrentTrack(),
-           let expectedSong = self.queue[safe: expectedIndex],
+           let expectedSong = self.queueSong(at: expectedIndex),
            self.injectedWebQueueVideoId == expectedSong.videoId
         {
             self.logger.info(
@@ -1231,7 +1239,7 @@ extension PlayerService {
             return
         }
 
-        if self.repeatMode == .one, let queued = self.queue[safe: self.currentIndex] {
+        if self.repeatMode == .one, let queued = self.queueSong(at: self.currentIndex) {
             self.keepQueueSongVisible(queued, thumbnailUrl: thumbnailUrl)
             return
         }

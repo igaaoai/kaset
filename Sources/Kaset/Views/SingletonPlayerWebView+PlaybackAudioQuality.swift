@@ -560,10 +560,8 @@ extension SingletonPlayerWebView {
                 applyScheduled = true;
 
                 try {
-                    if (typeof requestAnimationFrame === 'function') {
-                        requestAnimationFrame(applyNow);
-                    } else if (typeof setTimeout === 'function') {
-                        setTimeout(applyNow, 0);
+                    if (typeof setTimeout === 'function') {
+                        setTimeout(applyNow, 100);
                     } else {
                         applyNow();
                     }
@@ -585,9 +583,13 @@ extension SingletonPlayerWebView {
             }
 
             attachVideoListeners();
+            var observedVideo = document.querySelector('video');
 
             try {
                 new MutationObserver(function() {
+                    var currentVideo = document.querySelector('video');
+                    if (currentVideo === observedVideo) return;
+                    observedVideo = currentVideo;
                     attachVideoListeners();
                     scheduleApply();
                 }).observe(document.documentElement, { childList: true, subtree: true });

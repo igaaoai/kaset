@@ -293,7 +293,7 @@ extension PlayerService {
         let queueGeneration = suppliedQueueGeneration ?? self.queueLoadGeneration
 
         if self.isFetchingMoreMixSongs {
-            let queueCountBeforeWait = self.queue.count
+            let queueCountBeforeWait = self.queueCount
             let continuationBeforeWait = self.mixContinuationToken
             let queueMutationGenerationBeforeWait = self.queueMutationGeneration
             let completionGenerationBeforeWait = self.mixContinuationCompletionGeneration
@@ -303,7 +303,7 @@ extension PlayerService {
             guard !Task.isCancelled,
                   shouldApplyResult(),
                   self.isCurrentQueueLoad(queueGeneration),
-                  self.queue.count == queueCountBeforeWait,
+                  self.queueCount == queueCountBeforeWait,
                   self.mixContinuationToken == continuationBeforeWait,
                   self.queueMutationGeneration == queueMutationGenerationBeforeWait,
                   self.mixContinuationCompletionGeneration == completionGenerationBeforeWait
@@ -317,7 +317,7 @@ extension PlayerService {
             return
         }
 
-        let songsRemaining = self.queue.count - self.currentIndex - 1
+        let songsRemaining = self.queueCount - self.currentIndex - 1
         self.logger.debug(
             "Infinite mix check: \(songsRemaining) songs remaining, hasContinuation: \(self.mixContinuationToken != nil)"
         )
@@ -364,7 +364,7 @@ extension PlayerService {
             if !newSongs.isEmpty {
                 let updatedEntries = self.queueEntries + newSongs.map { QueueEntry(id: UUID(), song: $0) }
                 self.applyAutomaticQueueChange { self.setQueue(entries: updatedEntries) }
-                self.logger.info("Added \(newSongs.count) new songs to queue, total: \(self.queue.count)")
+                self.logger.info("Added \(newSongs.count) new songs to queue, total: \(self.queueCount)")
             }
 
             self.mixContinuationToken = result.continuationToken
@@ -652,7 +652,7 @@ extension PlayerService {
         guard !songs.isEmpty else { return }
         self.clearForwardSkipNavigationStack()
         self.recordQueueStateForUndo()
-        let insertIndex = min(self.currentIndex + 1, self.queue.count)
+        let insertIndex = min(self.currentIndex + 1, self.queueCount)
         var updatedEntries = self.queueEntries
         updatedEntries.insert(contentsOf: songs.map { QueueEntry(id: UUID(), song: $0) }, at: insertIndex)
         self.setQueue(entries: updatedEntries)
@@ -672,7 +672,7 @@ extension PlayerService {
         guard self.queueEntries.indices.contains(index) else { return }
         self.clearForwardSkipNavigationStack()
         self.recordQueueStateForUndo()
-        let previousCount = self.queue.count
+        let previousCount = self.queueCount
         let currentEntryID = self.currentQueueEntryID
         let originalCurrentIndex = self.currentIndex
         var remainingEntries = self.queueEntries
@@ -684,7 +684,7 @@ extension PlayerService {
             removedIndex: index
         )
 
-        self.logger.info("Removed queue entry at index \(index); queue size \(previousCount) -> \(self.queue.count)")
+        self.logger.info("Removed queue entry at index \(index); queue size \(previousCount) -> \(self.queueCount)")
         self.saveQueueForPersistence()
     }
 
@@ -835,7 +835,7 @@ extension PlayerService {
         guard !indicesToRemove.isEmpty else { return }
         self.clearForwardSkipNavigationStack()
         self.recordQueueStateForUndo()
-        let previousCount = self.queue.count
+        let previousCount = self.queueCount
         let currentEntryID = self.currentQueueEntryID
         let originalCurrentIndex = self.currentIndex
         let remainingEntries = self.queueEntries.filter { !videoIds.contains($0.song.videoId) }
@@ -846,7 +846,7 @@ extension PlayerService {
             removedIndices: indicesToRemove
         )
 
-        self.logger.info("Removed \(previousCount - self.queue.count) songs from queue")
+        self.logger.info("Removed \(previousCount - self.queueCount) songs from queue")
         self.saveQueueForPersistence()
     }
 
@@ -945,7 +945,7 @@ extension PlayerService {
     }
 
     func materializeShuffleQueueForCurrentTrack(recordUndo: Bool, storesOriginalOrder: Bool) {
-        guard self.queue.count > 1 else { return }
+        guard self.queueCount > 1 else { return }
         self.materializeShuffleQueue(
             entries: self.queueEntries,
             startingAt: self.currentIndex,

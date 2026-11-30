@@ -137,7 +137,7 @@ struct MiniPlayerWindow: View {
     private var surface: some View {
         RoundedRectangle(cornerRadius: self.cornerRadius, style: .continuous)
             .fill(.black.opacity(self.playerService.miniPlayerPanel == .expanded ? 0.76 : 0.50))
-            .compatGlass(interactive: true, in: .rect(cornerRadius: self.cornerRadius))
+            .compatGlass(in: .rect(cornerRadius: self.cornerRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: self.cornerRadius, style: .continuous)
                     .stroke(.white.opacity(0.20), lineWidth: 1)
@@ -709,7 +709,7 @@ struct MiniPlayerWindow: View {
     private var queuePane: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
-                if self.playerService.queue.isEmpty {
+                if self.playerService.isQueueEmpty {
                     ContentUnavailableView(
                         String(localized: "No Queue"),
                         systemImage: "list.bullet",

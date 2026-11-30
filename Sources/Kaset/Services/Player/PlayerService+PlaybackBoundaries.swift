@@ -35,7 +35,7 @@ extension PlayerService {
 
     func tearDownForExperienceChange() {
         self.logger.info("Tearing down music playback for experience mode change")
-        if !self.queue.isEmpty || self.currentTrack != nil {
+        if !self.isQueueEmpty || self.currentTrack != nil {
             self.saveQueueForPersistence(syncWebQueue: false)
         }
         self.preservesSavedSessionWhileDisabled = true
@@ -45,7 +45,7 @@ extension PlayerService {
     func resumeAfterExperienceChange() {
         guard self.preservesSavedSessionWhileDisabled else { return }
         self.preservesSavedSessionWhileDisabled = false
-        if self.queue.isEmpty, self.currentTrack == nil {
+        if self.isQueueEmpty, self.currentTrack == nil {
             _ = self.restoreQueueFromPersistence()
         }
     }

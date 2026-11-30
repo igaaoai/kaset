@@ -246,6 +246,26 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
         self.queueStorage.map(\.song)
     }
 
+    var queueCount: Int {
+        self.queueStorage.count
+    }
+
+    var isQueueEmpty: Bool {
+        self.queueStorage.isEmpty
+    }
+
+    var queueIndices: Range<Int> {
+        self.queueStorage.indices
+    }
+
+    func queueStorageHasEntry(after index: Int) -> Bool {
+        index + 1 < self.queueStorage.count || self.repeatMode == .all && self.queueStorage.count > 1
+    }
+
+    func queueSong(at index: Int) -> Song? {
+        self.queueStorage.indices.contains(index) ? self.queueStorage[index].song : nil
+    }
+
     var queueEntryIDs: [UUID] {
         self.queueStorage.map(\.id)
     }
@@ -441,6 +461,22 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     @ObservationIgnored var autoplayStallRecoveryPlayAction: (@MainActor () -> Void)?
 
     @ObservationIgnored var autoplayStallUnexpectedPauseCount: (snapshot: AutoplayStallSnapshot, count: Int)?
+
+    @ObservationIgnored var playbackWatchdogTask: Task<Void, Never>?
+
+    @ObservationIgnored var autoplayStallSkipAction: (@MainActor () -> Void)?
+
+    @ObservationIgnored var autoplayStallRecoveryToken = 0
+
+    @ObservationIgnored var playbackWatchdogLastProgress: Double = -1
+
+    @ObservationIgnored var playbackWatchdogLastAdvanceAt: ContinuousClock.Instant?
+
+    @ObservationIgnored var playbackWatchdogStage = 0
+
+    @ObservationIgnored var playbackWatchdogPlayAction: (@MainActor () -> Void)?
+
+    @ObservationIgnored var playbackWatchdogReloadAction: (@MainActor (String, Double) -> Void)?
 
     @ObservationIgnored var smartShuffleFillEpoch = 0
 

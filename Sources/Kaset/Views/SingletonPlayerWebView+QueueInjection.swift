@@ -141,6 +141,11 @@ extension SingletonPlayerWebView {
             window.__kasetQueueInjectionReport = report;
             window.__kasetCancelQueueInjectionAttempt = cancelAttempt;
 
+            if (document.visibilityState === 'hidden') {
+                report(false, 'page-hidden');
+                return;
+            }
+
             function collectVideoIds(root) {
                 const ids = [];
                 const seenObjects = new Set();

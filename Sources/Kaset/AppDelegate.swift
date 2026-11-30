@@ -115,8 +115,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SingletonPlayerWebView.shared.endBackgroundMediaControlReassertion()
         SingletonPlayerWebView.shared.reassertMediaControlOverride()
         if self.playerService?.isAutoplayStalled == true {
-            self.playerService?.scheduleAutoplayStallRecovery(delays: [.milliseconds(300), .seconds(2)])
+            self.playerService?.scheduleAutoplayStallRecovery(
+                delays: [.milliseconds(300), .seconds(2)],
+                skipsTrackWhenExhausted: false
+            )
         }
+        self.playerService?.syncWebQueue()
         if self.isSwitchedToMiniPlayer {
             if #available(macOS 26.0, *) {
                 MiniPlayerWindowController.shared.orderFrontIfVisible()

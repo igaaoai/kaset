@@ -32,8 +32,12 @@ extension PlayerService {
         )
     }
 
+    nonisolated static let autoplayStallSkipGrace: Duration = .seconds(8)
+
     func scheduleAutoplayStallRecovery(
-        delays: [Duration] = PlayerService.autoplayStallRecoveryDelays
+        delays: [Duration] = PlayerService.autoplayStallRecoveryDelays,
+        skipsTrackWhenExhausted: Bool = true,
+        skipGrace: Duration = PlayerService.autoplayStallSkipGrace
     ) {
         self.autoplayStallRecoveryTask?.cancel()
         guard self.isAutoplayStalled else {
@@ -41,24 +45,58 @@ extension PlayerService {
             return
         }
         let snapshot = self.autoplayStallSnapshot
+        self.autoplayStallRecoveryToken &+= 1
+        let token = self.autoplayStallRecoveryToken
         self.autoplayStallRecoveryTask = Task { @MainActor [weak self] in
-            for delay in delays {
-                try? await Task.sleep(for: delay)
-                guard !Task.isCancelled, let self else { return }
-                guard self.autoplayStallSnapshot == snapshot, self.isAutoplayStalled else { break }
-                self.logger.info("Autoplay stalled after load; requesting native playback")
-                if let action = self.autoplayStallRecoveryPlayAction {
-                    action()
-                } else {
-                    SingletonPlayerWebView.shared.play()
-                }
-            }
+            await self?.runAutoplayStallRecovery(
+                snapshot: snapshot,
+                delays: delays,
+                skipsTrackWhenExhausted: skipsTrackWhenExhausted,
+                skipGrace: skipGrace
+            )
+            guard let self, !Task.isCancelled, self.autoplayStallRecoveryToken == token else { return }
+            self.autoplayStallRecoveryTask = nil
+        }
+    }
+
+    private func runAutoplayStallRecovery(
+        snapshot: AutoplayStallSnapshot,
+        delays: [Duration],
+        skipsTrackWhenExhausted: Bool,
+        skipGrace: Duration
+    ) async {
+        for delay in delays {
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
-            self?.autoplayStallRecoveryTask = nil
+            guard self.autoplayStallSnapshot == snapshot, self.isAutoplayStalled else { return }
+            self.logger.info("Autoplay stalled after load; requesting native playback")
+            if let action = self.autoplayStallRecoveryPlayAction {
+                action()
+            } else {
+                SingletonPlayerWebView.shared.play()
+            }
+        }
+        guard skipsTrackWhenExhausted else { return }
+        try? await Task.sleep(for: skipGrace)
+        guard !Task.isCancelled,
+              self.autoplayStallSnapshot == snapshot,
+              self.isAutoplayStalled,
+              NetworkMonitor.shared.isConnected,
+              self.hasQueuedTrackAfterCurrent
+        else { return }
+        self.logger.warning("Track never started after recovery; skipping to the next track")
+        if let action = self.autoplayStallSkipAction {
+            action()
+        } else {
+            await self.next()
         }
     }
 
     nonisolated static let autoplayStallUnexpectedPauseLimit = 2
+
+    var hasQueuedTrackAfterCurrent: Bool {
+        self.queueStorageHasEntry(after: self.currentIndex)
+    }
 
     func scheduleAutoplayStallRecoveryAfterUnexpectedPause() {
         guard self.isAutoplayStalled, self.autoplayStallRecoveryTask == nil else { return }

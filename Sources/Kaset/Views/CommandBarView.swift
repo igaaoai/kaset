@@ -107,7 +107,7 @@ struct CommandBarView: View {
                 }
             }
             .frame(width: 500)
-            .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
+            .compatGlass(in: .rect(cornerRadius: 20))
             .compatGlassID("commandBar", in: self.commandBarNamespace)
         }
         .compatGlassTransition(.materialize)
@@ -188,7 +188,7 @@ struct CommandBarView: View {
     private var suggestionsHeaderText: String {
         if self.playerService.currentTrack != nil {
             String(localized: "What would you like to do?")
-        } else if !self.playerService.queue.isEmpty {
+        } else if !self.playerService.isQueueEmpty {
             String(localized: "What would you like to do with your queue?")
         } else {
             String(localized: "Try commands like:")
@@ -213,7 +213,7 @@ struct CommandBarView: View {
             }
 
             suggestions.append("I like this")
-        } else if !self.playerService.queue.isEmpty {
+        } else if !self.playerService.isQueueEmpty {
             suggestions.append("Play")
             suggestions.append("Shuffle my queue")
             suggestions.append("Clear queue")
@@ -229,7 +229,7 @@ struct CommandBarView: View {
     private var discoverySuggestions: [String] {
         if self.playerService.currentTrack != nil {
             ["Add jazz to queue", "Skip this song", "What's in my queue?"]
-        } else if !self.playerService.queue.isEmpty {
+        } else if !self.playerService.isQueueEmpty {
             ["Add more songs", "Play something different", "Start over"]
         } else {
             ["Play upbeat music", "Workout playlist", "Something to focus"]
