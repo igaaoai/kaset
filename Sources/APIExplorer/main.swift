@@ -258,7 +258,13 @@ func selectedCookieBackupFile(
             .appendingPathComponent("Kaset", isDirectory: true)
             .appendingPathComponent("cookies.dat")
 
-    let containerCookieFiles = ["com.sertacozercan.Kaset.debug", "com.sertacozercan.Kaset"].map { bundleID in
+    let containerBundleIDs = [
+        "com.igaaoai.Kaset.debug",
+        "com.igaaoai.Kaset",
+        "com.sertacozercan.Kaset.debug",
+        "com.sertacozercan.Kaset",
+    ]
+    let containerCookieFiles = containerBundleIDs.map { bundleID in
         homeDirectory
             .appendingPathComponent("Library/Containers/\(bundleID)/Data", isDirectory: true)
             .appendingPathComponent("Library/Application Support/Kaset", isDirectory: true)

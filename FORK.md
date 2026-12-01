@@ -30,6 +30,7 @@ A personal fork of [sozercan/kaset](https://github.com/sozercan/kaset), built lo
   - Album and playlist headers have larger artwork with a shadow, a large title and the playlist description, plus a **Shuffle** button.
 - **Menu bar controls** (Settings → Music → Show in Menu Bar, on by default): the current track, Play/Pause, Next, Previous, Like, Open Kaset and Quit Kaset. Strings are translated into all 18 locales.
 - **Diagnostics.** The log now shows why router navigation falls back to a full page load, and why Up Next injection fails.
+- **API explorer reads the fork's session.** `swift run api-explorer` also looks for the cookie backup in the `com.igaaoai.Kaset` (and `.debug`) containers, before the upstream ones.
 - **Local build without a Developer ID** (`Scripts/build-fork.sh`):
   - It uses its own bundle ID (`com.igaaoai.Kaset`), so it never shares a container, settings or session with the upstream app.
   - It's signed ad hoc. Sandboxed ad-hoc builds hang in the Keychain, so it's compiled with `KASET_LOCAL_COOKIE_STORAGE`. The auth-cookie backup then lives in the app container (`Application Support/Kaset/cookies.dat`, mode 0600) instead of the Keychain, the same way debug builds work.
@@ -56,6 +57,7 @@ git rebase upstream/main
 
 Atualizado em 30/11/2026.
 
+- **Playlists GTA 6 (30/11/2026):** 22 playlists privadas "GTA 6 – <estação>" criadas na conta pelo `api-explorer` (`playlist/create` com `videoIds`), 839 faixas da lista da Consequence, com fan uploads. Ferramentas, plano e links ficam fora do repo, na pasta de notas da sessão (`gta6-playlists/`).
 - **No ar:** o fork 0.15.1, baseado no `main` do upstream de 30/11/2026, está instalado em `/Applications/Kaset.app` (bundle `com.igaaoai.Kaset`). O app oficial 0.15.0 está guardado em `~/Applications/Kaset (upstream 0.15.0).app`.
 - **Testado ao vivo:** com a janela escondida, a próxima faixa começa nos quatro cenários: pular, fim natural, esconder durante o loading e app recém-aberto. Todos falhavam no app oficial.
 - **Medição** (tocando, logo após abrir): app 132 MB, WebContent 285 MB, GPU 41 MB, rede 27 MB (~485 MB no total) e ~12% de CPU. O oficial, após 3,5 h aberto, tinha ~850 MB. Falta comparar os dois com o mesmo tempo de uso.
