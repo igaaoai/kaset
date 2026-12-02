@@ -385,7 +385,7 @@ struct MiniPlayerWindow: View {
         .padding(.horizontal, 10)
         .frame(height: 30)
         .background(.black.opacity(0.18), in: .capsule)
-        .compatGlass(interactive: true, in: .capsule)
+        .compatGlass(in: .capsule)
         .overlay {
             Capsule()
                 .stroke(
@@ -431,7 +431,7 @@ struct MiniPlayerWindow: View {
             MiniPlayerGlassIconLabel(systemName: systemName, isActive: isActive, size: 22)
         }
         .buttonStyle(.plain)
-        .compatGlass(interactive: true, in: .circle)
+        .compatGlass(in: .circle)
         .shadow(color: .black.opacity(0.46), radius: 7, y: 2)
         .accessibilityIdentifier(accessibilityID)
         .accessibilityLabel(label)
@@ -487,7 +487,7 @@ struct MiniPlayerWindow: View {
             MiniPlayerGlassIconLabel(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup", isActive: isLiked, size: 23, fontSize: 12)
         }
         .buttonStyle(.plain)
-        .compatGlass(interactive: true, in: .circle)
+        .compatGlass(in: .circle)
         .shadow(color: .black.opacity(0.46), radius: 7, y: 2)
         .disabled(self.playerService.currentTrack == nil)
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.likeButton)
@@ -522,7 +522,7 @@ struct MiniPlayerWindow: View {
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .compatGlass(interactive: true, in: .circle)
+        .compatGlass(in: .circle)
         .shadow(color: .black.opacity(0.46), radius: 7, y: 2)
         .accessibilityLabel(String(localized: "More"))
     }

@@ -629,7 +629,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
                 Capsule()
                     .fill(self.volumeOverlayFill)
             }
-            .compatGlass(interactive: true, tint: self.volumeOverlayTint, in: .capsule)
+            .compatGlass(tint: self.volumeOverlayTint, in: .capsule)
             .shadow(color: self.volumeOverlayShadow, radius: 14, y: 5)
         }
     }

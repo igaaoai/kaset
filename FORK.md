@@ -11,7 +11,7 @@ A personal fork of [sozercan/kaset](https://github.com/sozercan/kaset), built lo
 
   It then requests native playback at 1.5, 3, 6 and 12 s. It's triggered after a full page load, after an unexpected early pause (at most twice per track occurrence), and when the app becomes active. A mid-song pause, such as unplugging headphones, is never resumed.
 - **Lighter.**
-  - The large Liquid Glass containers are no longer interactive. On a long playlist page, the interactive "flex" effect forced a full-window layout every frame: 35–50% CPU, visible or hidden.
+  - No Liquid Glass is interactive anywhere, and `compatGlass` no longer takes an `interactive` flag. The interactive "flex" effect kept running after a hover and forced a full-window layout every frame: 35–50% CPU on the large containers, and still ~35% from the small controls (carousel arrows, volume popup, mini player, chapter markers) with playback paused.
   - The queue is no longer copied on every bridge message.
   - While the page is hidden, bridge updates are throttled to every 5 s (full rate at the start and end of a track) and lyrics polling slows down.
   - Ad detection on DOM mutations is debounced.
@@ -57,6 +57,7 @@ git rebase upstream/main
 
 Atualizado em 30/11/2026.
 
+- **CPU com o app parado (01/12/2026):** o Kaset estava em 33–36% de CPU com a música pausada. O trace do SwiftUI mostrou de novo o `FlexCoreInteractionModifier`, agora vindo dos controles pequenos com vidro interativo. O vidro interativo foi removido do app inteiro; depois de reinstalar, o Kaset ficou em 0,1–1% e o trace de 5 s não teve nenhuma atualização do SwiftUI (antes: 41.380).
 - **Playlists GTA 6 (30/11/2026):** 22 playlists privadas "GTA 6 – <estação>" criadas na conta pelo `api-explorer` (`playlist/create` com `videoIds`), 839 faixas da lista da Consequence, com fan uploads. Ferramentas, plano e links ficam fora do repo, na pasta de notas da sessão (`gta6-playlists/`).
 - **No ar:** o fork 0.15.1, baseado no `main` do upstream de 30/11/2026, está instalado em `/Applications/Kaset.app` (bundle `com.igaaoai.Kaset`). O app oficial 0.15.0 está guardado em `~/Applications/Kaset (upstream 0.15.0).app`.
 - **Testado ao vivo:** com a janela escondida, a próxima faixa começa nos quatro cenários: pular, fim natural, esconder durante o loading e app recém-aberto. Todos falhavam no app oficial.

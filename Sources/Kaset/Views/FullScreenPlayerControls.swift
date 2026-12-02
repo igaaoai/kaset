@@ -183,7 +183,7 @@ struct NowPlayingVolumeControl: View {
             }
         }
         .padding(.horizontal, 4)
-        .compatGlass(interactive: true, in: .capsule)
+        .compatGlass(in: .capsule)
         .onChange(of: self.playerService.volume) { _, newValue in
             if !self.isAdjustingVolume {
                 self.volumeValue = newValue

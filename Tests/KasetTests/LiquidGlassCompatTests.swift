@@ -6,13 +6,13 @@ import Testing
 @MainActor
 @Suite(.tags(.model))
 struct LiquidGlassCompatTests {
-    @Test("compatGlass returns a view for both interactive and non-interactive variants")
+    @Test("compatGlass returns a view with and without a tint")
     func compatGlassConstructs() {
         let base = Color.blue
-        let nonInteractive = base.compatGlass(in: RoundedRectangle(cornerRadius: 8))
-        let interactive = base.compatGlass(interactive: true, in: Capsule())
-        #expect(String(describing: nonInteractive).isEmpty == false)
-        #expect(String(describing: interactive).isEmpty == false)
+        let plain = base.compatGlass(in: RoundedRectangle(cornerRadius: 8))
+        let tinted = base.compatGlass(tint: .red, in: Capsule())
+        #expect(String(describing: plain).isEmpty == false)
+        #expect(String(describing: tinted).isEmpty == false)
     }
 
     @Test("compatGlassID is a no-op-shaped modifier on every supported OS")
@@ -72,7 +72,7 @@ struct LiquidGlassCompatTests {
     @Test("compat shims construct when legacy macOS 15 UI is forced")
     func compatGlassConstructsWithLegacyEnvironment() {
         let view = Color.purple
-            .compatGlass(interactive: true, in: RoundedRectangle(cornerRadius: 12))
+            .compatGlass(in: RoundedRectangle(cornerRadius: 12))
             .compatGlassTransition(.materialize)
             .environment(\.usesLegacyMacOS15UI, true)
 

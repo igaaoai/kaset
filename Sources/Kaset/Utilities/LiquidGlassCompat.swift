@@ -5,8 +5,8 @@ enum CompatGlassTransition {
 }
 
 extension View {
-    func compatGlass(interactive: Bool = false, tint: Color? = nil, in shape: some Shape, isEnabled: Bool = true) -> some View {
-        self.modifier(CompatGlassModifier(interactive: interactive, tint: tint, shape: shape, isEnabled: isEnabled))
+    func compatGlass(tint: Color? = nil, in shape: some Shape, isEnabled: Bool = true) -> some View {
+        self.modifier(CompatGlassModifier(tint: tint, shape: shape, isEnabled: isEnabled))
     }
 
     func compatGlassID(_ id: String, in namespace: Namespace.ID) -> some View {
@@ -29,7 +29,6 @@ extension View {
 private struct CompatGlassModifier<S: Shape>: ViewModifier {
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
 
-    let interactive: Bool
     var tint: Color?
     let shape: S
     var isEnabled = true
@@ -53,9 +52,6 @@ private struct CompatGlassModifier<S: Shape>: ViewModifier {
         var glass: Glass = .regular
         if let tint {
             glass = glass.tint(tint)
-        }
-        if self.interactive {
-            glass = glass.interactive()
         }
         return glass
     }

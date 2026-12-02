@@ -142,7 +142,7 @@ struct CarouselShelfPagingControls: ViewModifier {
         }
         .buttonStyle(.plain)
         .focused(self.$focusedDirection, equals: direction)
-        .compatGlass(interactive: true, in: .circle)
+        .compatGlass(in: .circle)
         .opacity(self.hasControlProminence || self.focusedDirection == direction ? 1 : 0.72)
         .scaleEffect(self.focusedDirection == direction ? 1.04 : 1)
         .shadow(

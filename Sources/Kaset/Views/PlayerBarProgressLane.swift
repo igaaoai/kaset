@@ -444,7 +444,6 @@ struct PlayerBarProgressLane: View {
                 height: self.markerHeight(isHighlighted: isHighlighted)
             )
             .compatGlass(
-                interactive: isHighlighted,
                 tint: self.markerGlassTint(isHighlighted: isHighlighted),
                 in: .capsule
             )

@@ -236,7 +236,6 @@ private struct CommentReplyField: View {
                 .frame(width: 30, height: 30)
                 .foregroundStyle(self.canPost ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 .compatGlass(
-                    interactive: true,
                     tint: self.canPost ? PackageResourceLookup.brandAccent : nil,
                     in: Circle()
                 )

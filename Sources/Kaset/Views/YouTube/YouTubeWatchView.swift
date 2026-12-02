@@ -306,7 +306,6 @@ struct YouTubeWatchView: View {
             .padding(.horizontal, 16)
             .frame(height: 36)
             .compatGlass(
-                interactive: true,
                 tint: self.viewModel.isSubscribed ? nil : Self.brandAccent,
                 in: Capsule()
             )
@@ -479,7 +478,6 @@ struct YouTubeWatchView: View {
                 .frame(width: 30, height: 30)
                 .foregroundStyle(self.hasCommentDraft ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 .compatGlass(
-                    interactive: true,
                     tint: self.hasCommentDraft && self.viewModel.canComment ? Self.brandAccent : nil,
                     in: Circle()
                 )

@@ -301,7 +301,6 @@ private struct ThumbnailHoverLift: ViewModifier {
 
 private struct LiquidGlassPlayIcon: View {
     let size: CGSize
-    let interactive: Bool
 
     var body: some View {
         Image(systemName: "play.fill")
@@ -309,7 +308,7 @@ private struct LiquidGlassPlayIcon: View {
             .foregroundStyle(.primary)
             .offset(x: 2)
             .frame(width: self.size.width, height: self.size.height)
-            .compatGlass(interactive: self.interactive, in: .circle)
+            .compatGlass(in: .circle)
     }
 }
 
@@ -317,7 +316,7 @@ struct SongCoverPlayOverlay: View {
     let size: CGSize
 
     var body: some View {
-        LiquidGlassPlayIcon(size: self.size, interactive: false)
+        LiquidGlassPlayIcon(size: self.size)
             .allowsHitTesting(false)
     }
 }

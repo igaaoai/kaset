@@ -283,7 +283,7 @@ struct FullScreenPlayerView: View {
             }
         }
         .padding(.horizontal, 2)
-        .compatGlass(interactive: true, in: .capsule)
+        .compatGlass(in: .capsule)
         .padding(.leading, Self.windowControlsLeading)
         .padding(.top, Self.chromeInset)
     }
@@ -294,7 +294,7 @@ struct FullScreenPlayerView: View {
             self.sidePaneToggle(.queue, systemName: "list.bullet", selectedSystemName: "list.bullet", label: String(localized: "Queue"))
         }
         .padding(.horizontal, 2)
-        .compatGlass(interactive: true, in: .capsule)
+        .compatGlass(in: .capsule)
     }
 
     private func sidePaneToggle(_ pane: SidePane, systemName: String, selectedSystemName: String, label: String) -> some View {
