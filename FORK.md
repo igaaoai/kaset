@@ -57,6 +57,13 @@ git rebase upstream/main
 
 Atualizado em 03/12/2026.
 
+- **Upstream em 03/12/2026:**
+  - A issue [#653](https://github.com/sozercan/kaset/issues/653) e os PRs [#654](https://github.com/sozercan/kaset/pull/654) e [#655](https://github.com/sozercan/kaset/pull/655) continuam abertos, ainda sem resposta do mantenedor.
+  - O revisor automático (CodeRabbit) não achou nada no #655.
+  - No #654, ele apontou um detalhe ainda não tratado: o `AutoplayStallSnapshot` deveria incluir o `mediaGeneration`. Num reinício da mesma faixa "no lugar" (`restartInPlaceFromBeginning`), uma recuperação antiga sobrevive, e a nova ocorrência pode herdar um limite já esgotado. O mesmo código está no fork.
+  - A remoção completa do vidro interativo (`4908787`) ficou de fora do #655, por decisão do usuário.
+- **Branches:** o `main` do fork é avançado (fast-forward) até `fix/hidden-autoplay-and-perf` a cada push, para manter a página do GitHub e o `fork-appcast.xml` em dia.
+
 - **CPU com o app parado (01/12/2026):** o Kaset estava em 33–36% de CPU com a música pausada. O trace do SwiftUI mostrou de novo o `FlexCoreInteractionModifier`, agora vindo dos controles pequenos com vidro interativo. O vidro interativo foi removido do app inteiro; depois de reinstalar, o Kaset ficou em 0,1–1% e o trace de 5 s não teve nenhuma atualização do SwiftUI (antes: 41.380).
 - **Playlists GTA 6 (30/11/2026):** 22 playlists privadas "GTA 6 – <estação>" criadas na conta pelo `api-explorer` (`playlist/create` com `videoIds`), 839 faixas da lista da Consequence, com fan uploads. Ferramentas, plano e links ficam fora do repo, na pasta de notas da sessão (`gta6-playlists/`).
 - **No ar:** o fork 0.15.1, baseado no `main` do upstream de 30/11/2026, está instalado em `/Applications/Kaset.app` (bundle `com.igaaoai.Kaset`). O app oficial 0.15.0 está guardado em `~/Applications/Kaset (upstream 0.15.0).app`.
