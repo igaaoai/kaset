@@ -55,7 +55,7 @@ git rebase upstream/main
 
 ## Estado atual
 
-Atualizado em 30/11/2026.
+Atualizado em 03/12/2026.
 
 - **CPU com o app parado (01/12/2026):** o Kaset estava em 33–36% de CPU com a música pausada. O trace do SwiftUI mostrou de novo o `FlexCoreInteractionModifier`, agora vindo dos controles pequenos com vidro interativo. O vidro interativo foi removido do app inteiro; depois de reinstalar, o Kaset ficou em 0,1–1% e o trace de 5 s não teve nenhuma atualização do SwiftUI (antes: 41.380).
 - **Playlists GTA 6 (30/11/2026):** 22 playlists privadas "GTA 6 – <estação>" criadas na conta pelo `api-explorer` (`playlist/create` com `videoIds`), 839 faixas da lista da Consequence, com fan uploads. Ferramentas, plano e links ficam fora do repo, na pasta de notas da sessão (`gta6-playlists/`).
